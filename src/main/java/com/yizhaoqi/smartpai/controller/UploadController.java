@@ -82,7 +82,7 @@ public class UploadController {
             if (chunkIndex == 0) {
                 FileTypeValidationService.FileTypeValidationResult validationResult = 
                     fileTypeValidationService.validateFileType(fileName);
-                
+                // 记录文件类型验证结果
                 LogUtils.logBusiness("UPLOAD_CHUNK", userId, "文件类型验证结果: fileName=%s, valid=%s, fileType=%s, message=%s", 
                         fileName, validationResult.isValid(), validationResult.getFileType(), validationResult.getMessage());
                 

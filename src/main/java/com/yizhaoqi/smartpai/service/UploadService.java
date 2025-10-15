@@ -232,7 +232,7 @@ public class UploadService {
 
     /**
      * 根据文件名获取文件类型
-     *
+     *  步骤：取文件的扩展名lastIndexOf + substring，switch判断拓展名，返回对应的文件类型
      * @param fileName 文件名
      * @return 文件类型
      */
@@ -245,7 +245,7 @@ public class UploadService {
         if (lastDotIndex == -1 || lastDotIndex == fileName.length() - 1) {
             return "unknown";
         }
-        
+        // 获取文件扩展名
         String extension = fileName.substring(lastDotIndex + 1).toLowerCase();
         
         // 根据文件扩展名返回文件类型
