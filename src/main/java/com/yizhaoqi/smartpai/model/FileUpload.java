@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @Entity
-@Table(name = "file_upload")
+@Table(name = "file_upload")    //JPA将数据库表与实体对应
 public class FileUpload {
     /**
      * 文件的唯一标识符

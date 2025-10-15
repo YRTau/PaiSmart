@@ -343,6 +343,7 @@ public class UploadService {
                 logger.error("无效的分片索引 => fileMd5: {}, chunkIndex: {}", fileMd5, chunkIndex);
                 throw new IllegalArgumentException("chunkIndex must be non-negative");
             }
+            //Redis bitMap ，用户id+文件md5 = key ； 分片索引chunkIndex = offset ，0代表未上传，1代表已上传
             String redisKey = "upload:" + userId + ":" + fileMd5;
             boolean isUploaded = redisTemplate.opsForValue().getBit(redisKey, chunkIndex);
             logger.debug("分片上传状态 => fileMd5: {}, chunkIndex: {}, userId: {}, isUploaded: {}", 
@@ -453,6 +454,10 @@ public class UploadService {
      */
     private boolean isBitSet(byte[] bitmapData, int bitIndex) {
         try {
+            //不用研究每个位的索引，直接用位运算的思想
+            //redis bitmap 用的是偏移，比如 0,9,10 就是1000 0000 0110 0000
+            //byte[0] = 1000 0000 byte[1] = 0110 0000
+            //验证偏移9是否为1就用与&操作，找到左移量byteIndex去与bitmapData[byteIndex]
             int byteIndex = bitIndex / 8;
             int bitPosition = 7 - (bitIndex % 8); // Redis bitmap的位顺序是从高位到低位
             
