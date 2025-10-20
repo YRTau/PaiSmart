@@ -192,6 +192,7 @@ public class JwtUtils {
     
     /**
      * 检查token是否应该刷新（剩余时间少于阈值）
+     * Token的过期时间是一个时间戳，所以需要计算剩余时间
      */
     public boolean shouldRefreshToken(String token) {
         try {
@@ -211,6 +212,7 @@ public class JwtUtils {
     
     /**
      * 检查过期token是否仍可刷新（在宽限期内）
+     * 宽限期10分钟，也就是过期10分钟内还可以刷新
      */
     public boolean canRefreshExpiredToken(String token) {
         try {

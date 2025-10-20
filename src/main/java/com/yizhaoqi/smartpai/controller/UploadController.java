@@ -54,7 +54,7 @@ public class UploadController {
      * 上传文件分片接口
      *
      * @param fileMd5 文件的MD5值，用于唯一标识文件
-     * @param chunkIndex 分片索引，表示当前分片的位置
+     * @param chunkIndex 分片索引，表示当前分片的位置-用于记录当前分片在原始文件中的顺序
      * @param totalSize 文件总大小
      * @param fileName 文件名
      * @param totalChunks 总分片数量
@@ -124,7 +124,7 @@ public class UploadController {
         }
         
             LogUtils.logFileOperation(userId, "UPLOAD_CHUNK", fileName, fileMd5, "PROCESSING");
-        
+            //上传分片：完成后更新Redis状态与数据库记录
             uploadService.uploadChunk(fileMd5, chunkIndex, totalSize, fileName, file, orgTag, isPublic, userId);
             
             List<Integer> uploadedChunks = uploadService.getUploadedChunks(fileMd5, userId);
@@ -257,7 +257,7 @@ public class UploadController {
             
             LogUtils.logBusiness("MERGE_FILE", userId, "权限验证通过，开始合并文件: fileMd5=%s, fileName=%s, fileType=%s", request.fileMd5(), request.fileName(), fileType);
             
-            // 检查分片是否全部上传完成
+            // 检查分片是否全部上传完成 - 依旧Redis读取位图对比，这个getUploadedChunks方法很重要
             List<Integer> uploadedChunks = uploadService.getUploadedChunks(request.fileMd5(), userId);
             int totalChunks = uploadService.getTotalChunks(request.fileMd5(), userId);
             LogUtils.logBusiness("MERGE_FILE", userId, "分片上传状态: fileMd5=%s, fileName=%s, 已上传=%d/%d", 

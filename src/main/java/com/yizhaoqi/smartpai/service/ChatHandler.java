@@ -235,7 +235,7 @@ public class ChatHandler {
         
         return conversationId;
     }
-
+    //我们会通过消息中携带的会话 ID 去缓存中找回上下文，然后接着处理，就好像这条连接从来没断过一样。
     private List<Map<String, String>> getConversationHistory(String conversationId) {
         String key = "conversation:" + conversationId;
         String json = redisTemplate.opsForValue().get(key);

@@ -164,6 +164,7 @@ public class UploadService {
                            fileMd5, fileName, chunkIndex, chunkMd5);
                            
                 // 构建分片的存储路径
+                // 在 MinIO 里以 chunks/{fileMd5}/{chunkIndex} 这样的结构来存储，确保所有分片归属于正确的文件
                 storagePath = "chunks/" + fileMd5 + "/" + chunkIndex;
                 logger.debug("构建分片存储路径 => fileName: {}, path: {}", fileName, storagePath);
 
@@ -358,6 +359,7 @@ public class UploadService {
 
     /**
      * 标记指定分片为已上传
+     * Redis bitMap setBit
      *
      * @param fileMd5 文件的 MD5 值
      * @param chunkIndex 分片索引
@@ -473,7 +475,7 @@ public class UploadService {
     }
 
     /**
-     * 获取文件的总分片数
+     * 获取文件的总分片数 - 用于计算上传进度，不需要那么精确，因为前端约定分片5MB，所以根据传入总文件大小直接计算一下
      *
      * @param fileMd5 文件的 MD5 值
      * @param userId 用户ID
@@ -544,6 +546,7 @@ public class UploadService {
         try {
             // 查询所有分片信息
             logger.debug("查询分片信息 => fileMd5: {}, fileName: {}", fileMd5, fileName);
+            //根据 这个 fileMd5 把所有分片信息拿出来，按 chunkIndex 的顺序放好
             List<ChunkInfo> chunks = chunkInfoRepository.findByFileMd5OrderByChunkIndexAsc(fileMd5);
             logger.info("查询到分片信息 => fileMd5: {}, fileName: {}, fileType: {}, 分片数量: {}", fileMd5, fileName, fileType, chunks.size());
             
@@ -555,7 +558,7 @@ public class UploadService {
                 throw new RuntimeException(String.format(
                     "分片数量不匹配，期望: %d, 实际: %d", expectedChunks, chunks.size()));
             }
-            
+            //  用 排序的分片信息获取到排序的分片路径
             List<String> partPaths = chunks.stream()
                     .map(ChunkInfo::getStoragePath)
                     .collect(Collectors.toList());
@@ -586,13 +589,15 @@ public class UploadService {
             
             try {
                 // 合并分片
+                    //排序的分片存储路径保证顺序
+                    // 根据分片的服务器存储路径获取到sources源文件
                 List<ComposeSource> sources = partPaths.stream()
                         .map(path -> ComposeSource.builder().bucket("uploads").object(path).build())
                         .collect(Collectors.toList());
                 
                 logger.debug("构建合并请求 => fileMd5: {}, fileName: {}, targetPath: {}, sourcePaths: {}", 
                           fileMd5, fileName, mergedPath, partPaths);
-                
+
                 minioClient.composeObject(
                         ComposeObjectArgs.builder()
                                 .bucket("uploads")
